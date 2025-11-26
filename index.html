@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Русский как иностранный с Мадам Ольгой</title>
+  <style>
+    /* ====== БАЗОВЫЕ СТИЛИ ====== */
+    :root{
+      --card: #ffffffee;
+      --accent: #00ffff; /* бирюзовый */
+      --accent2: #ff00ff; /* розовый */
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+
+    /* Яркий градиентный фон с бирюзовым и розовым */
+    body{
+      font-family: 'Arial Black', 'Arial Bold', Arial, sans-serif;
+      margin:0;
+      color:#0b1320;
+      background: linear-gradient(135deg, #00ffff, #ff00ff);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Неоновый 3D эффект для текста */
+    .neon-text {
+      color: white;
+      text-shadow: 
+        0 0 5px #fff,
+        0 0 10px #fff,
+        0 0 15px #fff,
+        0 0 20px #00ffff,
+        0 0 35px #00ffff,
+        0 0 40px #00ffff,
+        0 0 50px #00ffff,
+        0 0 75px #00ffff;
+      letter-spacing: 2px;
+      font-weight: 900;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 10;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:40px auto;
+      padding:0 20px;
+      flex: 1;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    header h1{
+      font-size: 36px;
+      margin:0;
+      line-height: 1.2;
+    }
+    
+    header p{
+      margin-top: 10px;
+      color: white;
+      font-size: 18px;
+      text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    }
+
+    /* ====== СЕТКА КАРТОЧЕК ====== */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:25px;
+      align-items:start;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:20px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      transition:.4s ease;
+      cursor:pointer;
+      border: 3px solid rgba(255,255,255,0.3);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    
+    .card:hover{
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      border-color: var(--accent);
+    }
+
+    .card .media{
+      height:200px;
+      background:#f8f9fa;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card .media::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, transparent, rgba(0,255,255,0.2), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .card:hover .media::before {
+      opacity: 1;
+    }
+    
+    .card img{
+      width:100%;
+      height:100%;
+      object-fit: contain;
+      display:block;
+      padding: 12px;
+    }
+    
+    .card .body{
+      padding:20px;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      min-height: 180px;
+    }
+    
+    .title{
+      font-weight:900;
+      margin:0 0 12px;
+      font-size: 18px;
+      color: #000;
+      text-shadow: 1px 1px 2px rgba(0,255,255,0.3);
+      min-height: 42px;
+      display: flex;
+      align-items: flex-start;
+    }
+    
+    .desc{
+      flex:1;
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size:14px;
+      line-height: 1.4;
+    }
+    
+    .price-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    
+    .price{
+      font-weight:900;
+      font-size: 20px;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(0,255,255,0.5);
+    }
+    
+    .btn{
+      background: linear-gradient(45deg, var(--accent), var(--accent2));
+      color:#fff;
+      border:none;
+      padding:12px 20px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.3s;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(0,255,255,0.5);
+    }
+    
+    .btn:hover{
+      background: linear-gradient(45deg, var(--accent2), var(--accent));
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255,0,255,0.7);
+    }
+
+    /* ====== МОДАЛЬНОЕ ОКНО ====== */
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.85);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:1000;
+      backdrop-filter: blur(10px);
+    }
+    
+    .modal{
+      width:100%;
+      max-width:900px;
+      background:var(--card);
+      border-radius:20px;
+      overflow:hidden;
+      display:flex;
+      gap:0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      border: 3px solid var(--accent);
+    }
+    
+    .modal .left{
+      flex:1;
+      min-width:320px;
+      background:linear-gradient(135deg, #f0fcff, #fff0ff);
+      padding:25px;
+      display:flex;
+      flex-direction:column;
+    }
+    
+    .modal .right{
+      width:360px;
+      padding:25px;
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+      background: white;
+    }
+
+    .carousel{
+      position:relative;
+      flex:1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:15px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    }
+    
+    .carousel img{
+      max-width:100%;
+      max-height:54vh;
+      display: block;
+      border-radius:12px;
+      object-fit: contain;
+      padding: 15px;
+    }
+    
+    .carousel .nav{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      background:linear-gradient(45deg, var(--accent), var(--accent2));
+      border-radius:12px;
+      padding:12px 16px;
+      cursor:pointer;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+      border: none;
+      box-shadow: 0 0 15px rgba(0,255,255,0.5);
+      transition: all 0.3s ease;
+    }
+    
+    .carousel .nav:hover{
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 0 25px rgba(255,0,255,0.7);
+    }
+    
+    .carousel .nav.left{left:15px}
+    .carousel .nav.right{right:15px}
+
+    .product-title{
+      font-size:24px;
+      margin:0;
+      font-weight: 900;
+      color: #000;
+      text-shadow: 1px 1px 2px rgba(0,255,255,0.3);
+    }
+    
+    .product-desc{
+      color:var(--muted);
+      font-size:15px;
+      line-height: 1.6;
+    }
+    
+    .product-price{
+      font-weight:900;
+      font-size:24px;
+      margin-top:15px;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(0,255,255,0.5);
+    }
+
+    @media (max-width:1000px){
+      .grid{
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width:600px){
+      .grid{
+        grid-template-columns: 1fr;
+      }
+      .modal{
+        flex-direction:column;
+      }
+      .modal .right{
+        width:100%;
+      }
+      header h1{
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="neon-text">Русский как иностранный с Мадам Ольгой</h1>
+      <p>Интерактивные игры и ресурсы для изучения русского языка</p>
+    </header>
+
+    <main class="grid" id="cards"></main>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+          <h2 id="modalTitle" class="product-title">Product title</h2>
+          <button id="closeModal" aria-label="Close" style="background: linear-gradient(45deg, #ff00ff, #00ffff); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 20px; cursor: pointer; font-weight: bold;">✕</button>
+        </div>
+        <div class="carousel" id="carousel">
+          <button class="nav left" id="prevBtn" aria-label="Previous">‹</button>
+          <img id="carouselImage" src="" alt="Product image" />
+          <button class="nav right" id="nextBtn" aria-label="Next">›</button>
+        </div>
+        <div style="margin-top:15px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap" id="thumbs"></div>
+      </div>
+      <aside class="right">
+        <p class="product-desc" id="modalShortDesc">Short description</p>
+        <p class="product-price" id="modalPrice">$0</p>
+        <a id="buyNow" class="btn" href="#" target="_blank">Купить</a>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)">
+          <p style="margin:0">Для личного использования. Запрещено передавать ссылку третьим лицам.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // ДАННЫЕ ПРОДУКТОВ — ИСПРАВЛЕННЫЕ URL И ОПИСАНИЯ
+    const products = [
+      { 
+        id:'p1', 
+        title:'Trivial', 
+        shortDescription:'Интерактивная игра для изучения лингвострановедения России.', 
+        price:'1 500 руб.', 
+        images:[
+          'https://i.postimg.cc/CxQjGsDc/trivial.png',
+          'https://i.postimg.cc/CxQjGsDc/trivial.png',
+          'https://i.postimg.cc/CxQjGsDc/trivial.png',
+          'https://i.postimg.cc/CxQjGsDc/trivial.png'
+        ], 
+        productLink:'YOUR_LINK_HERE_1'
+      },
+      { 
+        id:'p2', 
+        title:'Прибей крота ', 
+        shortDescription:'Увлекательная игра для начинающих с персонажем Кротом — идеальна для детей и взрослых.', 
+        price:'450 руб.', 
+        images:[
+          'https://i.postimg.cc/L8cJ4Cjp/krot.png',
+          'https://i.postimg.cc/L8cJ4Cjp/krot.png',
+          'https://i.postimg.cc/L8cJ4Cjp/krot.png',
+          'https://i.postimg.cc/L8cJ4Cjp/krot.png'
+        ], 
+        productLink:'YOUR_LINK_HERE_2'
+      },
+      { 
+        id:'p3', 
+        title:'Лето', 
+        shortDescription:'Сезонная игра про летние приключения — учит лексике и базовым фразам на русском.', 
+        price:'550 руб.', 
+        images:[
+          'https://i.postimg.cc/BnrjZY2S/leto.png',
+          'https://i.postimg.cc/BnrjZY2S/leto.png',
+          'https://i.postimg.cc/BnrjZY2S/leto.png',
+          'https://i.postimg.cc/BnrjZY2S/leto.png'
+        ], 
+        productLink:'YOUR_LINK_HERE_3'
+      },
+      { 
+        id:'p4', 
+        title:'Меню', 
+        shortDescription:'Интерактивное меню для активизации лексики по теме "В кафе. В ресторане".', 
+        price:'400 руб.', 
+        images:[
+          'https://i.postimg.cc/FHMYFW0F/меню.png', // ← ПРОБЕЛ УБРАН!
+          'https://i.postimg.cc/FHMYFW0F/меню.png',
+          'https://i.postimg.cc/FHMYFW0F/меню.png',
+          'https://i.postimg.cc/FHMYFW0F/меню.png'
+        ], 
+        productLink:'YOUR_LINK_HERE_4'
+      }
+    ];
+
+    const cardsRoot = document.getElementById('cards');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalShortDesc = document.getElementById('modalShortDesc');
+    const modalPrice = document.getElementById('modalPrice');
+    const carouselImage = document.getElementById('carouselImage');
+    const thumbs = document.getElementById('thumbs');
+    const buyNow = document.getElementById('buyNow');
+
+    let currentProduct = null;
+    let currentImageIndex = 0;
+
+    function renderCards(list){
+      cardsRoot.innerHTML = '';
+      list.forEach((p, idx)=>{
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <div class="media">
+            <img src="${p.images[0] || 'https://placehold.co/300x200/00ffff/000000?text=No+Image'}" alt="${p.title || 'Product'}">
+          </div>
+          <div class="body">
+            <h3 class="title">${p.title || 'Без названия'}</h3>
+            <p class="desc">${p.shortDescription || 'Описание отсутствует'}</p>
+            <div class="price-row">
+              <div class="price">${p.price || 'Цена не указана'}</div>
+              <button class="btn" onclick="openModal(${idx})">Купить</button>
+            </div>
+          </div>
+        `;
+        cardsRoot.appendChild(el);
+      });
+    }
+
+    window.openModal = function(index){
+      if (!products[index]) return;
+      
+      currentProduct = products[index];
+      currentImageIndex = 0;
+      
+      modalTitle.textContent = currentProduct.title || 'Продукт';
+      modalShortDesc.textContent = currentProduct.shortDescription || 'Описание недоступно';
+      modalPrice.textContent = currentProduct.price || 'Цена не указана';
+      buyNow.href = currentProduct.productLink || '#';
+      
+      const safeImage = currentProduct.images[0] || 'https://placehold.co/600x400/00ffff/000000?text=Нет+изображения';
+      carouselImage.src = safeImage;
+      carouselImage.alt = (currentProduct.title || 'Продукт') + ' — изображение 1';
+      
+      renderThumbs(currentProduct.images || [safeImage]);
+      
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if((currentProduct.images && currentProduct.images.length) <= 1){
+        prevBtn.style.display = "none";
+        nextBtn.style.display = "none";
+      } else {
+        prevBtn.style.display = "block";
+        nextBtn.style.display = "block";
+      }
+
+      modalBackdrop.style.display='flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+
+    function renderThumbs(images){
+      if (!images || !images.length) {
+        thumbs.innerHTML = '';
+        return;
+      }
+      
+      thumbs.innerHTML = '';
+      const safeImages = images.length ? images : ['https://placehold.co/100x80/00ffff/000000?text=No+Img'];
+      
+      safeImages.forEach((src, i)=>{
+        if (!src) return;
+        const t = document.createElement('img');
+        t.src = src;
+        t.alt = 'Миниатюра ' + (i + 1);
+        t.style.width = '70px';
+        t.style.height = '50px';
+        t.style.objectFit = 'contain';
+        t.style.borderRadius = '8px';
+        t.style.cursor = 'pointer';
+        t.style.border = '2px solid transparent';
+        t.style.transition = 'all 0.2s ease';
+        t.onmouseover = () => t.style.border = '2px solid #00ffff';
+        t.onmouseout = () => t.style.border = '2px solid transparent';
+        t.onclick = () => {
+          currentImageIndex = i;
+          updateCarousel();
+        };
+        thumbs.appendChild(t);
+      });
+    }
+
+    function updateCarousel(){
+      if (!currentProduct || !currentProduct.images || currentImageIndex >= currentProduct.images.length) return;
+      
+      const safeSrc = currentProduct.images[currentImageIndex] || 'https://placehold.co/600x400/00ffff/000000?text=Нет+изображения';
+      carouselImage.src = safeSrc;
+      carouselImage.alt = (currentProduct.title || 'Продукт') + ' — изображение ' + (currentImageIndex + 1);
+    }
+
+    document.getElementById('prevBtn').addEventListener('click',()=>{
+      if(!currentProduct || !currentProduct.images) return;
+      currentImageIndex = (currentImageIndex - 1 + currentProduct.images.length) % currentProduct.images.length;
+      updateCarousel();
+    });
+    
+    document.getElementById('nextBtn').addEventListener('click',()=>{
+      if(!currentProduct || !currentProduct.images) return;
+      currentImageIndex = (currentImageIndex + 1) % currentProduct.images.length;
+      updateCarousel();
+    });
+
+    document.getElementById('closeModal').addEventListener('click',()=>{
+      modalBackdrop.style.display='none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+      currentProduct=null;
+    });
+    
+    modalBackdrop.addEventListener('click',(e)=>{
+      if(e.target===modalBackdrop){
+        modalBackdrop.style.display='none';
+        modalBackdrop.setAttribute('aria-hidden','true');
+        currentProduct=null;
+      }
+    });
+
+    // Инициализация
+    renderCards(products);
+  </script>
+</body>
+</html>
+
